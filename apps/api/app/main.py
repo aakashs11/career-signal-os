@@ -12,6 +12,14 @@ app = FastAPI(
 )
 
 origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
+for local_origin in (
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3000",
+    "http://127.0.0.1:3001",
+):
+    if settings.app_env == "development" and local_origin not in origins:
+        origins.append(local_origin)
 
 app.add_middleware(
     CORSMiddleware,

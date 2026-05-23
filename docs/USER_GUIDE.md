@@ -30,23 +30,24 @@ It is built for one user on one local machine.
    - role title
    - job description
 3. Add location or source URL only if you want them stored
-4. Click `Add from description`
+4. Click `Analyze description`
 
 The app reviews the pasted text directly.
 
-If you still want to import from a public job link, open `Import from link instead`.
+If you still want to import from a public job link, open `More tools`, then use `Import by URL`.
 
 ## Review the fit
 After the job is added, click the row.
 
 The side panel shows:
+- Decision receipt
 - Decision
 - Risks
 - Resume
 - Tracker
 - Details
 
-Start with `Decision` and `Risks`.
+Start with `Decision receipt`, then read `Decision` and `Risks`.
 
 You do not need to read `Details` unless you want the extra evidence.
 

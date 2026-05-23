@@ -144,6 +144,10 @@ export function OpportunityDrawer({
   const reviewStatus = detail?.link_analysis?.status;
   const reviewPending = reviewStatus === "pending" || reviewStatus === "running";
   const sourceLabel = opportunity?.source_vendor === "manual" ? "Pasted JD" : "Link import";
+  const topEvidence = detail?.link_analysis?.source_evidence?.[0];
+  const modelDissent =
+    detail?.link_analysis?.council?.dissent_summary ||
+    (opportunity?.disagreement_level ? `${titleCase(opportunity.disagreement_level)} disagreement recorded.` : null);
 
   async function saveTracker() {
     const mapped = mapStageToPatch(currentStage);
@@ -199,6 +203,43 @@ export function OpportunityDrawer({
               ) : null}
               <Badge>{confidenceLabel(opportunity.confidence)}</Badge>
             </div>
+
+            <section className="drawer-section decision-receipt">
+              <div className="drawer-section-head">
+                <div>
+                  <p className="eyebrow">Recommendation record</p>
+                  <h3>Decision receipt</h3>
+                  <p className="muted">
+                    The minimum record for trusting this recommendation: action, confidence, evidence, risk, and dissent.
+                  </p>
+                </div>
+              </div>
+              <div className="receipt-grid">
+                <div className="receipt-item">
+                  <span>Recommended action</span>
+                  <strong>{compactText(opportunity.recommended_action) || "Needs review"}</strong>
+                </div>
+                <div className="receipt-item">
+                  <span>Confidence</span>
+                  <strong>{confidenceLabel(opportunity.confidence)}</strong>
+                </div>
+                <div className="receipt-item">
+                  <span>Top evidence</span>
+                  <strong>{topEvidence?.label || "Evidence pending"}</strong>
+                  <p>{topEvidence?.snippet || "No extracted source evidence has been published yet."}</p>
+                </div>
+                <div className="receipt-item">
+                  <span>Primary risk</span>
+                  <strong>{detail.link_analysis?.blocking_risks?.[0] || "No hard blocker recorded"}</strong>
+                  <p>{opportunity.why_not_summary || "Verify compensation, scope, and operating cadence before applying."}</p>
+                </div>
+                <div className="receipt-item wide">
+                  <span>Model dissent</span>
+                  <strong>{modelDissent ? "Inspect dissent" : "No dissent published"}</strong>
+                  <p>{modelDissent || "Single-model or batch review did not publish a dissent summary."}</p>
+                </div>
+              </div>
+            </section>
 
             <section className="drawer-section">
               <div className="drawer-section-head">

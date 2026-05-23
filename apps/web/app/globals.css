@@ -1304,12 +1304,41 @@ button:hover:not(:disabled) {
 }
 
 .template-tools,
-.secondary-tools {
+.secondary-tools,
+.manual-review-surface,
+.setup-callout {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--glass);
   padding: 10px 12px;
   box-shadow: var(--shadow-soft);
+}
+
+.manual-review-surface,
+.setup-callout {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+}
+
+.manual-review-surface {
+  background:
+    radial-gradient(circle at 100% 0%, var(--glow-accent), transparent 28%),
+    var(--glass);
+}
+
+.setup-callout {
+  border-color: var(--warning);
+  background: oklch(20% 0.028 82 / 0.72);
+}
+
+.setup-callout h3 {
+  margin: 0 0 4px;
+}
+
+.setup-callout code {
+  color: var(--color-ink);
+  font-family: var(--font-mono);
 }
 
 .template-tools {
@@ -1920,6 +1949,10 @@ button:hover:not(:disabled) {
   padding-top: 14px;
 }
 
+.library-add-grid.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .manual-add-form {
   display: grid;
   gap: 12px;
@@ -2209,6 +2242,50 @@ button:hover:not(:disabled) {
   margin: 0;
 }
 
+.decision-receipt {
+  border-color: var(--line-strong);
+  background: var(--color-paper-3);
+}
+
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.receipt-item {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+
+.receipt-item.wide {
+  grid-column: 1 / -1;
+}
+
+.receipt-item span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.receipt-item strong {
+  font-family: var(--font-display);
+  line-height: 1.2;
+}
+
+.receipt-item p {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
 .drawer-actions {
   justify-content: flex-start;
   flex-wrap: wrap;
@@ -2471,6 +2548,7 @@ button:hover:not(:disabled) {
   .signal-link-row.with-actions,
   .country-portal-row,
   .library-add-grid,
+  .library-add-grid.single,
   .queue-addbar,
   .library-command-center,
   .manual-add-grid {
@@ -2607,6 +2685,10 @@ button:hover:not(:disabled) {
   .drawer-panel {
     width: 100vw;
     padding: 18px 16px 36px;
+  }
+
+  .receipt-grid {
+    grid-template-columns: 1fr;
   }
 }
 

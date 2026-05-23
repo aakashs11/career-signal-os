@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { listOpportunities } from "@/lib/api";
 import { LibraryPage } from "./library-page";
 
 vi.mock("@/lib/api", () => ({
@@ -37,10 +38,14 @@ function renderLibraryPage() {
 afterEach(() => cleanup());
 
 describe("LibraryPage", () => {
+  afterEach(() => {
+    vi.mocked(listOpportunities).mockResolvedValue({ items: [], total: 0 });
+  });
+
   it("keeps saved templates and secondary tools hidden until requested", async () => {
     renderLibraryPage();
 
-    expect(await screen.findByRole("heading", { name: "Find better leads" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Review a role before you apply" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Live search/i })).toBeTruthy();
 
     expect(screen.queryByRole("button", { name: "AIPM Mumbai" })).toBeNull();
@@ -56,6 +61,22 @@ describe("LibraryPage", () => {
     expect(screen.getByText("Workflow shortcuts")).toBeTruthy();
     expect(screen.getByLabelText("Search applications")).toBeTruthy();
     expect(screen.getByText("Country portals")).toBeTruthy();
-    expect(screen.getByText("Add role")).toBeTruthy();
+  });
+
+  it("keeps pasted job description import visible as the primary workflow", async () => {
+    renderLibraryPage();
+
+    expect(await screen.findByRole("heading", { name: "Paste a job description" })).toBeTruthy();
+    expect(screen.getByPlaceholderText("Paste the job description")).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Analyze description/i })).toBeTruthy();
+  });
+
+  it("shows setup guidance when the opportunities API cannot be reached", async () => {
+    vi.mocked(listOpportunities).mockRejectedValueOnce(new Error("Failed to fetch"));
+
+    renderLibraryPage();
+
+    expect(await screen.findByText("Opportunity API is not reachable")).toBeTruthy();
+    expect(screen.getByText(/NEXT_PUBLIC_API_BASE_URL/)).toBeTruthy();
   });
 });

@@ -36,6 +36,7 @@ export function ResumeLibraryPage() {
         <div className="toolbar-row">
           <div>
             <h2>Local resumes</h2>
+            <p className="muted">Resume Studio reads local YAML files and does not require FastAPI.</p>
           </div>
         </div>
         <div className="list-stack roomy">
@@ -44,6 +45,25 @@ export function ResumeLibraryPage() {
               <Skeleton className="skeleton-card tall" />
               <Skeleton className="skeleton-card tall" />
             </>
+          ) : resumesQuery.isError ? (
+            <div className="setup-callout" role="alert">
+              <div>
+                <p className="eyebrow">Setup check</p>
+                <h3>Resume library is not reachable</h3>
+                <p>
+                  Resume Studio runs without FastAPI, but the local Next route still needs readable resume paths.
+                  Check <code>RESUME_LIBRARY_ROOT</code>, <code>RESUME_DATA_ROOT</code>, and <code>PYTHON_BIN</code>.
+                </p>
+              </div>
+            </div>
+          ) : !(resumesQuery.data ?? []).length ? (
+            <div className="empty-state">
+              <h3>No resumes found</h3>
+              <p>
+                Add a YAML resume under <code>RESUME_DATA_ROOT</code> or confirm the default{" "}
+                <code>.local/resume-library/data</code> directory exists.
+              </p>
+            </div>
           ) : (
             (resumesQuery.data ?? []).map((resume) => (
               <article key={resume.id} className="list-row">

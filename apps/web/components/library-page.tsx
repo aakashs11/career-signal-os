@@ -611,8 +611,8 @@ export function LibraryPage() {
         <header className="library-command-center">
           <div className="library-command-copy">
             <p className="eyebrow">Applications</p>
-            <h1>Find better leads</h1>
-            <p className="section-copy">Search broadly. Save only useful leads.</p>
+            <h1>Review a role before you apply</h1>
+            <p className="section-copy">Paste the JD, preserve the evidence, and decide the next action.</p>
           </div>
           <div className="library-header-actions" aria-label="Application actions">
             <button
@@ -626,6 +626,82 @@ export function LibraryPage() {
             </button>
           </div>
         </header>
+
+        <section className="manual-review-surface">
+          <div className="live-search-head">
+            <div>
+              <p className="eyebrow">Primary workflow</p>
+              <h2>Paste a job description</h2>
+              <p className="muted">Use this when you already have a role and need a decision-quality review.</p>
+            </div>
+            <div className="live-search-note">
+              <strong>Evidence first</strong>
+              <span>One role at a time.</span>
+            </div>
+          </div>
+          <form className="manual-add-form" onSubmit={onManualSubmit}>
+            <div className="manual-add-grid">
+              <input
+                aria-label="Company"
+                value={manualDraft.company_name}
+                onChange={(event) =>
+                  setManualDraft((current) => ({ ...current, company_name: event.target.value }))
+                }
+                placeholder="Company"
+                required
+              />
+              <input
+                aria-label="Role title"
+                value={manualDraft.title}
+                onChange={(event) =>
+                  setManualDraft((current) => ({ ...current, title: event.target.value }))
+                }
+                placeholder="Role title"
+                required
+              />
+              <input
+                aria-label="Location"
+                value={manualDraft.location}
+                onChange={(event) =>
+                  setManualDraft((current) => ({ ...current, location: event.target.value }))
+                }
+                placeholder="Location"
+              />
+              <input
+                aria-label="Source URL"
+                type="url"
+                value={manualDraft.source_url}
+                onChange={(event) =>
+                  setManualDraft((current) => ({ ...current, source_url: event.target.value }))
+                }
+                placeholder="Source URL"
+              />
+            </div>
+            <textarea
+              aria-label="Job description"
+              value={manualDraft.job_description}
+              onChange={(event) =>
+                setManualDraft((current) => ({ ...current, job_description: event.target.value }))
+              }
+              placeholder="Paste the job description"
+              rows={6}
+              required
+            />
+            <div className="manual-add-actions">
+              <button type="submit" disabled={manualImportMutation.isPending}>
+                <Sparkles size={16} aria-hidden />
+                {manualImportMutation.isPending ? "Reviewing..." : "Analyze description"}
+              </button>
+              {manualImportMutation.error ? (
+                <p className="error-message">
+                  {manualImportMutation.error instanceof Error
+                    ? manualImportMutation.error.message
+                    : "Could not analyze this job description."}
+                </p>
+              ) : null}
+            </div>
+          </form>
+        </section>
 
         <section className="live-search-surface" ref={liveSearchSectionRef}>
           <div className="live-search-head">
@@ -659,9 +735,10 @@ export function LibraryPage() {
             ) : null}
           </div>
           <form className="live-search-form" onSubmit={onLiveSearchSubmit}>
-            <label>
-              Role or signal
+            <label htmlFor="live-role-query">
+              <span>Role or signal</span>
               <input
+                id="live-role-query"
                 ref={roleInputRef}
                 value={liveDraft.query}
                 onChange={(event) => setLiveDraft((current) => ({ ...current, query: event.target.value }))}
@@ -669,25 +746,28 @@ export function LibraryPage() {
                 required
               />
             </label>
-            <label>
-              City or region
+            <label htmlFor="live-location">
+              <span>City or region</span>
               <input
+                id="live-location"
                 value={liveDraft.location}
                 onChange={(event) => setLiveDraft((current) => ({ ...current, location: event.target.value }))}
                 placeholder="Mumbai, Berlin, Norway, Remote Europe"
               />
             </label>
-            <label>
-              Country
+            <label htmlFor="live-country">
+              <span>Country</span>
               <input
+                id="live-country"
                 value={liveDraft.country}
                 onChange={(event) => setLiveDraft((current) => ({ ...current, country: event.target.value }))}
                 placeholder="Optional"
               />
             </label>
-            <label>
-              Depth
+            <label htmlFor="live-depth">
+              <span>Depth</span>
               <select
+                id="live-depth"
                 value={liveDraft.max_results}
                 onChange={(event) =>
                   setLiveDraft((current) => ({ ...current, max_results: Number(event.target.value) }))
@@ -699,8 +779,9 @@ export function LibraryPage() {
                 <option value={50}>50 jobs</option>
               </select>
             </label>
-            <label className="live-checkbox">
+            <label className="live-checkbox" htmlFor="live-remote">
               <input
+                id="live-remote"
                 type="checkbox"
                 checked={liveDraft.remote}
                 onChange={(event) => setLiveDraft((current) => ({ ...current, remote: event.target.checked }))}
@@ -921,67 +1002,9 @@ export function LibraryPage() {
 
               <section className="library-add-details">
                 <h3>
-                  <BriefcaseBusiness size={17} aria-hidden /> Add role
+                  <BriefcaseBusiness size={17} aria-hidden /> Import by URL
                 </h3>
-                <div className="library-add-grid">
-                  <form className="manual-add-form" onSubmit={onManualSubmit}>
-                    <div className="manual-add-grid">
-                      <input
-                        value={manualDraft.company_name}
-                        onChange={(event) =>
-                          setManualDraft((current) => ({ ...current, company_name: event.target.value }))
-                        }
-                        placeholder="Company"
-                        required
-                      />
-                      <input
-                        value={manualDraft.title}
-                        onChange={(event) =>
-                          setManualDraft((current) => ({ ...current, title: event.target.value }))
-                        }
-                        placeholder="Role title"
-                        required
-                      />
-                      <input
-                        value={manualDraft.location}
-                        onChange={(event) =>
-                          setManualDraft((current) => ({ ...current, location: event.target.value }))
-                        }
-                        placeholder="Location"
-                      />
-                      <input
-                        type="url"
-                        value={manualDraft.source_url}
-                        onChange={(event) =>
-                          setManualDraft((current) => ({ ...current, source_url: event.target.value }))
-                        }
-                        placeholder="Source URL"
-                      />
-                    </div>
-                    <textarea
-                      value={manualDraft.job_description}
-                      onChange={(event) =>
-                        setManualDraft((current) => ({ ...current, job_description: event.target.value }))
-                      }
-                      placeholder="Paste the job description"
-                      rows={6}
-                      required
-                    />
-                    <div className="manual-add-actions">
-                      <button type="submit" disabled={manualImportMutation.isPending}>
-                        <Sparkles size={16} aria-hidden />
-                        {manualImportMutation.isPending ? "Reviewing..." : "Add description"}
-                      </button>
-                      {manualImportMutation.error ? (
-                        <p className="error-message">
-                          {manualImportMutation.error instanceof Error
-                            ? manualImportMutation.error.message
-                            : "Could not add this job description."}
-                        </p>
-                      ) : null}
-                    </div>
-                  </form>
-
+                <div className="library-add-grid single">
                   <form className="queue-addbar" onSubmit={onSubmit}>
                     <label htmlFor="job-link">Import by URL</label>
                     <div className="queue-addbar-inline">
@@ -1009,6 +1032,19 @@ export function LibraryPage() {
             </>
           ) : null}
         </section>
+
+        {opportunitiesQuery.isError ? (
+          <section className="setup-callout" role="alert">
+            <div>
+              <p className="eyebrow">Setup check</p>
+              <h3>Opportunity API is not reachable</h3>
+              <p>
+                Start the full stack with <code>./scripts/run_local.sh dev</code>, then confirm{" "}
+                <code>NEXT_PUBLIC_API_BASE_URL</code> points at the API origin.
+              </p>
+            </div>
+          </section>
+        ) : null}
 
         <div className="queue-list-header">
           <div>
@@ -1041,14 +1077,19 @@ export function LibraryPage() {
               <Skeleton className="skeleton-card tall" />
               <Skeleton className="skeleton-card tall" />
             </>
+          ) : opportunitiesQuery.isError ? (
+            <div className="empty-state">
+              <h3>Queue unavailable</h3>
+              <p>Fix the API connection above, then refresh this view.</p>
+            </div>
           ) : items.length ? (
             items.map((item) => (
               <OpportunityQueueRow key={item.id} item={item} onOpen={setSelectedOpportunityId} />
             ))
           ) : (
             <div className="empty-state">
-              <h3>No roles match this view</h3>
-              <p>Scan jobs, broaden the filters, or add a role manually.</p>
+              <h3>No saved opportunities yet</h3>
+              <p>Paste a job description above to create the first decision record.</p>
             </div>
           )}
         </section>

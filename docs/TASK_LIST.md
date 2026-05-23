@@ -11,6 +11,7 @@
 7. Installed backend/frontend dependencies and resolved lint/type/test issues.
 8. Upgraded frontend dependencies to remove critical/high runtime vulnerabilities.
 9. Validated migration SQL generation in offline mode.
+10. Added UI setup/error states, pasted-JD primary workflow, decision receipt, local dev CORS hardening, README screenshots, and updated usage docs.
 
 ## Blocked in this environment
 

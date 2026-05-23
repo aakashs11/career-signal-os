@@ -182,6 +182,13 @@ The live-search backend includes lightweight city-to-country inference, for exam
   - Search templates are now also collapsed by default so the first viewport centers the role, location, country, remote toggle, and `Live search`.
   - Queue metrics moved into the queue header as compact chips.
   - Library secondary areas now use explicit button-driven disclosures whose contents are not mounted until opened.
+- Latest decision-workflow pass:
+  - Applications page now leads with the pasted job-description review workflow before live discovery.
+  - API failures render setup callouts instead of silent empty queues or blank profile screens.
+  - Resume Studio has first-use guidance for missing local YAML resumes.
+  - Opportunity drawer now includes a decision receipt with recommended action, confidence, top evidence, primary risk, and dissent before secondary details.
+  - Local development CORS includes common Next.js ports `3000` and `3001`.
+  - Repository README now includes screenshots, stack, RAG/knowledge logic, and scraping/source strategy.
 
 ## Current Technical Shape
 

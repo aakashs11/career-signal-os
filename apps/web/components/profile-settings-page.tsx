@@ -94,6 +94,28 @@ export function ProfileSettingsPage() {
     );
   }
 
+  if (profileQuery.isError) {
+    return (
+      <div className="page-stack">
+        <SectionIntro
+          eyebrow="Profile"
+          title="Profile signals"
+          copy="Used for fit checks, risk detection, and location matching."
+        />
+        <section className="setup-callout" role="alert">
+          <div>
+            <p className="eyebrow">Setup check</p>
+            <h3>Profile API is not reachable</h3>
+            <p>
+              Start the API with <code>./scripts/run_local.sh dev</code> and confirm{" "}
+              <code>NEXT_PUBLIC_API_BASE_URL</code> points at the same host and port.
+            </p>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="page-stack">
       <SectionIntro
