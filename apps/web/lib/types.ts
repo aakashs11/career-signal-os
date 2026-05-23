@@ -405,6 +405,29 @@ export interface OpportunityLiveSearchResult {
   source_links: SourceDiscoveryLink[];
 }
 
+export interface SavedSearch {
+  id: string;
+  label: string;
+  query: string;
+  location?: string | null;
+  country?: string | null;
+  remote: boolean;
+  max_results: number;
+  source_preference?: string | null;
+  active: boolean;
+  last_run_at?: string | null;
+  last_result_count: number;
+  last_run_status?: string | null;
+  run_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SavedSearchRunResult {
+  saved_search: SavedSearch;
+  result: OpportunityLiveSearchResult;
+}
+
 export interface OpportunityLiveSaveResult {
   opportunity_id: string;
   created: boolean;

@@ -23,4 +23,4 @@
 1. Implement Stage 1 + Stage 2 connectors for real web sources.
 2. Add source-attribution table for per-field citation traceability.
 3. Add retry + backoff policy for external provider failures.
-4. Add recurring automation for weekly refresh runs.
+4. Add recurring automation that calls persisted saved searches on a weekly refresh schedule.

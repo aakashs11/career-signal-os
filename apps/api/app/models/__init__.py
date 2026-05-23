@@ -28,6 +28,7 @@ from app.models.report import GeneratedReport
 from app.models.resume import ResumeDocument
 from app.models.role import FitVerdict, Role, WorkMode
 from app.models.run import PipelineRun, RunStatus
+from app.models.saved_search import SavedSearch
 from app.models.score import RoleScore
 from app.models.signal import RoleSignal, WlbSignal
 
@@ -62,6 +63,7 @@ __all__ = [
     "RoleScore",
     "RoleSignal",
     "RunStatus",
+    "SavedSearch",
     "SourceValidationStatus",
     "WlbSignal",
     "WorkMode",

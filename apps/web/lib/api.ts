@@ -13,7 +13,9 @@ import {
   ResumeDocumentIndex,
   ResumeGenerateResult,
   Role,
-  Run
+  Run,
+  SavedSearch,
+  SavedSearchRunResult
 } from "@/lib/types";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
@@ -158,6 +160,38 @@ export async function saveLiveSearchResult(payload: {
       posted_at: payload.posted_at || null,
       description: payload.description || null
     })
+  });
+}
+
+export async function listSavedSearches(): Promise<SavedSearch[]> {
+  const data = await request<{ items: SavedSearch[] }>("/api/saved-searches");
+  return data.items;
+}
+
+export async function createSavedSearch(payload: {
+  label: string;
+  query: string;
+  location?: string;
+  country?: string;
+  remote?: boolean;
+  max_results?: number;
+}): Promise<SavedSearch> {
+  return request<SavedSearch>("/api/saved-searches", {
+    method: "POST",
+    body: JSON.stringify({
+      label: payload.label,
+      query: payload.query,
+      location: payload.location || null,
+      country: payload.country || null,
+      remote: Boolean(payload.remote),
+      max_results: payload.max_results ?? 20
+    })
+  });
+}
+
+export async function runSavedSearch(savedSearchId: string): Promise<SavedSearchRunResult> {
+  return request<SavedSearchRunResult>(`/api/saved-searches/${savedSearchId}/run`, {
+    method: "POST"
   });
 }
 

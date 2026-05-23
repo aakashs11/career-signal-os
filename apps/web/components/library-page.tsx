@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BriefcaseBusiness,
+  BookmarkPlus,
   Building2,
   CalendarClock,
   ExternalLink,
@@ -10,6 +11,7 @@ import {
   MapPin,
   Radar,
   RadioTower,
+  RotateCw,
   ScanSearch,
   Search,
   Sparkles,
@@ -19,10 +21,13 @@ import {
 import { FormEvent, useMemo, useRef, useState } from "react";
 
 import {
+  createSavedSearch,
   importManualOpportunity,
   importOpportunityLink,
+  listSavedSearches,
   listOpportunities,
   liveSearchOpportunities,
+  runSavedSearch,
   saveLiveSearchResult,
   scanOpportunities
 } from "@/lib/api";
@@ -38,8 +43,10 @@ import type {
   LiveJobResult,
   NewsSignalLink,
   Opportunity,
+  OpportunityLiveSearchResult,
   QueueStage,
   RedditSignalResult,
+  SavedSearch,
   SourceDiscoveryLink
 } from "@/lib/types";
 import { OpportunityDrawer } from "@/components/opportunity-drawer";
@@ -71,6 +78,20 @@ const DISCOVERY_PRESETS = [
   { label: "LLM Platform Germany", query: "LLM platform product manager", location: "Germany", country: "Germany", remote: false },
   { label: "AI Ops Norway", query: "AI operations product", location: "Norway", country: "Norway", remote: false }
 ] as const;
+
+type DiscoveryPreset = {
+  id?: string;
+  label: string;
+  query: string;
+  location?: string | null;
+  country?: string | null;
+  remote: boolean;
+  max_results?: number;
+  last_run_at?: string | null;
+  last_result_count?: number;
+  last_run_status?: string | null;
+  run_count?: number;
+};
 
 const COUNTRY_PORTALS = [
   {
@@ -446,6 +467,7 @@ export function LibraryPage() {
   const [sourceFilter, setSourceFilter] = useState<(typeof SOURCE_FILTERS)[number]["key"]>("all");
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [secondaryToolsOpen, setSecondaryToolsOpen] = useState(false);
+  const [activeLiveSearchResult, setActiveLiveSearchResult] = useState<OpportunityLiveSearchResult | null>(null);
 
   const opportunitiesQuery = useQuery({
     queryKey: ["opportunities", search, sourceFilter],
@@ -461,6 +483,11 @@ export function LibraryPage() {
         ? 2500
         : false;
     }
+  });
+
+  const savedSearchesQuery = useQuery({
+    queryKey: ["saved-searches"],
+    queryFn: listSavedSearches
   });
 
   const importMutation = useMutation({
@@ -499,7 +526,29 @@ export function LibraryPage() {
   });
 
   const liveSearchMutation = useMutation({
-    mutationFn: liveSearchOpportunities
+    mutationFn: liveSearchOpportunities,
+    onSuccess: (result) => setActiveLiveSearchResult(result)
+  });
+  const createSavedSearchMutation = useMutation({
+    mutationFn: createSavedSearch,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["saved-searches"] });
+    }
+  });
+  const runSavedSearchMutation = useMutation({
+    mutationFn: runSavedSearch,
+    onSuccess: async (payload) => {
+      const savedSearch = payload.saved_search;
+      setLiveDraft({
+        query: savedSearch.query,
+        location: savedSearch.location ?? "",
+        country: savedSearch.country ?? "",
+        remote: savedSearch.remote,
+        max_results: savedSearch.max_results
+      });
+      setActiveLiveSearchResult(payload.result);
+      await queryClient.invalidateQueries({ queryKey: ["saved-searches"] });
+    }
   });
   const saveLiveResultMutation = useMutation({
     mutationFn: (item: LiveJobResult) =>
@@ -561,14 +610,43 @@ export function LibraryPage() {
     };
   }, [items.length, opportunitiesQuery.data?.items]);
 
-  function applyDiscoveryPreset(preset: (typeof DISCOVERY_PRESETS)[number]) {
+  const discoveryPresets = useMemo<DiscoveryPreset[]>(() => {
+    if (savedSearchesQuery.data?.length) {
+      return savedSearchesQuery.data;
+    }
+    return DISCOVERY_PRESETS.map((preset) => ({ ...preset, max_results: 20 }));
+  }, [savedSearchesQuery.data]);
+
+  function applyDiscoveryPreset(preset: DiscoveryPreset) {
     setLiveDraft({
       query: preset.query,
-      location: preset.location,
-      country: preset.country,
+      location: preset.location ?? "",
+      country: preset.country ?? "",
       remote: preset.remote,
+      max_results: preset.max_results ?? liveDraft.max_results
+    });
+  }
+
+  function savedSearchLabelFromDraft() {
+    const place = liveDraft.location.trim() || liveDraft.country.trim() || (liveDraft.remote ? "Remote" : "Any location");
+    return `${liveDraft.query.trim()} - ${place}`;
+  }
+
+  async function saveCurrentSearch() {
+    if (!liveDraft.query.trim()) return;
+    await createSavedSearchMutation.mutateAsync({
+      label: savedSearchLabelFromDraft(),
+      query: liveDraft.query.trim(),
+      location: liveDraft.location,
+      country: liveDraft.country,
+      remote: liveDraft.remote,
       max_results: liveDraft.max_results
     });
+  }
+
+  async function rerunSavedSearch(savedSearch: SavedSearch) {
+    applyDiscoveryPreset(savedSearch);
+    await runSavedSearchMutation.mutateAsync(savedSearch.id);
   }
 
   function scrollToControl(target: HTMLElement | null) {
@@ -725,12 +803,65 @@ export function LibraryPage() {
               <Sparkles size={15} aria-hidden /> Templates
             </button>
             {templatesOpen ? (
-              <div className="preset-rail" aria-label="Saved search templates">
-                {DISCOVERY_PRESETS.map((preset) => (
-                  <button type="button" key={preset.label} onClick={() => applyDiscoveryPreset(preset)}>
-                    {preset.label}
+              <div className="saved-search-panel" aria-label="Saved search templates">
+                <div className="saved-search-actions">
+                  <button
+                    type="button"
+                    className="save-search-button"
+                    disabled={!liveDraft.query.trim() || createSavedSearchMutation.isPending}
+                    onClick={saveCurrentSearch}
+                  >
+                    <BookmarkPlus size={14} aria-hidden />
+                    {createSavedSearchMutation.isPending ? "Saving search" : "Save current search"}
                   </button>
-                ))}
+                </div>
+                <div className="preset-rail">
+                  {discoveryPresets.map((preset) => (
+                    <div className="saved-search-item" key={preset.id ?? preset.label}>
+                      <button
+                        type="button"
+                        className="saved-search-template"
+                        aria-label={preset.label}
+                        onClick={() => applyDiscoveryPreset(preset)}
+                      >
+                        <strong>{preset.label}</strong>
+                        <span>
+                          {preset.location || preset.country || (preset.remote ? "Remote" : "Any location")}
+                        </span>
+                        {preset.id ? (
+                          <span>{preset.last_run_at ? formatDateTime(preset.last_run_at) : "Never run"}</span>
+                        ) : null}
+                        {preset.last_result_count != null ? <span>{preset.last_result_count} last</span> : null}
+                      </button>
+                      {preset.id ? (
+                        <button
+                          type="button"
+                          className="saved-search-run"
+                          aria-label={`Run ${preset.label}`}
+                          disabled={runSavedSearchMutation.isPending}
+                          onClick={() => rerunSavedSearch(preset as SavedSearch)}
+                        >
+                          <RotateCw size={14} aria-hidden />
+                          Run
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+                {savedSearchesQuery.error ? (
+                  <p className="error-message">
+                    {savedSearchesQuery.error instanceof Error
+                      ? savedSearchesQuery.error.message
+                      : "Could not load saved searches."}
+                  </p>
+                ) : null}
+                {createSavedSearchMutation.error ? (
+                  <p className="error-message">
+                    {createSavedSearchMutation.error instanceof Error
+                      ? createSavedSearchMutation.error.message
+                      : "Could not save this search."}
+                  </p>
+                ) : null}
               </div>
             ) : null}
           </div>
@@ -788,23 +919,25 @@ export function LibraryPage() {
               />
               Remote
             </label>
-            <button type="submit" disabled={liveSearchMutation.isPending}>
+            <button type="submit" disabled={liveSearchMutation.isPending || runSavedSearchMutation.isPending}>
               <Search size={17} aria-hidden />
               {liveSearchMutation.isPending ? "Searching..." : "Live search"}
             </button>
           </form>
-          {liveSearchMutation.error ? (
+          {liveSearchMutation.error || runSavedSearchMutation.error ? (
             <p className="error-message">
               {liveSearchMutation.error instanceof Error
                 ? liveSearchMutation.error.message
+                : runSavedSearchMutation.error instanceof Error
+                  ? runSavedSearchMutation.error.message
                 : "Could not run live search."}
             </p>
           ) : null}
-          {liveSearchMutation.data ? (
+          {activeLiveSearchResult ? (
             <div className="live-search-results">
               <div className="live-status-row">
                 <span>Source status</span>
-                {liveSearchMutation.data.source_status.map((status) => (
+                {activeLiveSearchResult.source_status.map((status) => (
                   <Badge key={status.source} tone={status.status === "ok" ? "positive" : "warning"}>
                     {status.source}: {status.status}
                   </Badge>
@@ -813,11 +946,11 @@ export function LibraryPage() {
               <section className="live-result-section primary">
                 <div className="live-section-head">
                   <h3>Job portal results</h3>
-                  <span>{liveSearchMutation.data.job_results.length} returned</span>
+                  <span>{activeLiveSearchResult.job_results.length} returned</span>
                 </div>
                 <div className="live-result-list">
-                  {liveSearchMutation.data.job_results.length ? (
-                    liveSearchMutation.data.job_results.map((item) => (
+                  {activeLiveSearchResult.job_results.length ? (
+                    activeLiveSearchResult.job_results.map((item) => (
                       <LiveJobResultRow
                         key={`${item.company}-${item.title}-${item.url}`}
                         item={item}
@@ -840,10 +973,10 @@ export function LibraryPage() {
               <section className="live-result-section">
                 <div className="live-section-head">
                   <h3>Official country portals</h3>
-                  <span>{liveSearchMutation.data.official_portals.length} links</span>
+                  <span>{activeLiveSearchResult.official_portals.length} links</span>
                 </div>
                 <div className="signal-link-grid">
-                  {liveSearchMutation.data.official_portals.map((item) => (
+                  {activeLiveSearchResult.official_portals.map((item) => (
                     <a
                       className="signal-link-row"
                       href={item.search_url}
@@ -862,10 +995,10 @@ export function LibraryPage() {
               <section className="live-result-section">
                 <div className="live-section-head">
                   <h3>Expanded search area</h3>
-                  <span>{liveSearchMutation.data.source_links.length} links</span>
+                  <span>{activeLiveSearchResult.source_links.length} links</span>
                 </div>
                 <div className="signal-link-grid">
-                  {liveSearchMutation.data.source_links.map((item) => (
+                  {activeLiveSearchResult.source_links.map((item) => (
                     <SourceDiscoveryRow key={`${item.source}-${item.url}`} item={item} />
                   ))}
                 </div>
@@ -873,11 +1006,11 @@ export function LibraryPage() {
               <section className="live-result-section">
                 <div className="live-section-head">
                   <h3>Reddit signals</h3>
-                  <span>{liveSearchMutation.data.reddit_signals.length} posts</span>
+                  <span>{activeLiveSearchResult.reddit_signals.length} posts</span>
                 </div>
                 <div className="live-result-list compact">
-                  {liveSearchMutation.data.reddit_signals.length ? (
-                    liveSearchMutation.data.reddit_signals.map((item) => (
+                  {activeLiveSearchResult.reddit_signals.length ? (
+                    activeLiveSearchResult.reddit_signals.map((item) => (
                       <RedditSignalRow key={item.url} item={item} />
                     ))
                   ) : (
@@ -888,10 +1021,10 @@ export function LibraryPage() {
               <section className="live-result-section">
                 <div className="live-section-head">
                   <h3>News and community signal links</h3>
-                  <span>{liveSearchMutation.data.news_signals.length} links</span>
+                  <span>{activeLiveSearchResult.news_signals.length} links</span>
                 </div>
                 <div className="signal-link-grid">
-                  {liveSearchMutation.data.news_signals.map((item) => (
+                  {activeLiveSearchResult.news_signals.map((item) => (
                     <SignalLinkRow key={`${item.source}-${item.url}`} item={item} />
                   ))}
                 </div>

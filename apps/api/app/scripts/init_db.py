@@ -11,6 +11,7 @@ from app.models import (  # noqa: F401
     resume,
     role,
     run,
+    saved_search,
     score,
     signal,
 )

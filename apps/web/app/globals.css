@@ -1375,6 +1375,66 @@ button:hover:not(:disabled) {
   margin-top: 12px;
 }
 
+.saved-search-panel {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.saved-search-actions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.save-search-button,
+.saved-search-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--color-paper-4);
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  min-height: 32px;
+  padding: 7px 10px;
+}
+
+.save-search-button:hover,
+.saved-search-run:hover {
+  border-color: var(--color-rule-2);
+  color: var(--accent);
+}
+
+.save-search-button:disabled,
+.saved-search-run:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+
+.saved-search-item {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.saved-search-template strong {
+  color: var(--ink);
+}
+
+.saved-search-template span {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+}
+
+.saved-search-run {
+  border-radius: 999px;
+}
+
 .secondary-tool-block {
   display: grid;
   gap: 8px;

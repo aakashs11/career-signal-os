@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { listOpportunities, liveSearchOpportunities } from "@/lib/api";
+import { createSavedSearch, listOpportunities, listSavedSearches, liveSearchOpportunities, runSavedSearch } from "@/lib/api";
 import { LibraryPage } from "./library-page";
 
 vi.mock("@/lib/api", () => ({
   importManualOpportunity: vi.fn(),
   importOpportunityLink: vi.fn(),
+  createSavedSearch: vi.fn(),
   listOpportunities: vi.fn(async () => ({ items: [], total: 0 })),
+  listSavedSearches: vi.fn(async () => []),
   liveSearchOpportunities: vi.fn(),
+  runSavedSearch: vi.fn(),
   saveLiveSearchResult: vi.fn(),
   scanOpportunities: vi.fn()
 }));
@@ -40,7 +43,10 @@ afterEach(() => cleanup());
 describe("LibraryPage", () => {
   afterEach(() => {
     vi.mocked(listOpportunities).mockResolvedValue({ items: [], total: 0 });
+    vi.mocked(listSavedSearches).mockResolvedValue([]);
     vi.mocked(liveSearchOpportunities).mockReset();
+    vi.mocked(createSavedSearch).mockReset();
+    vi.mocked(runSavedSearch).mockReset();
   });
 
   it("keeps saved templates and secondary tools hidden until requested", async () => {
@@ -135,5 +141,103 @@ describe("LibraryPage", () => {
       expect(link.getAttribute("rel")).toContain("noopener");
       expect(link.getAttribute("rel")).toContain("noreferrer");
     }
+  });
+
+  it("loads saved searches, reruns one, and records current search drafts", async () => {
+    vi.mocked(listSavedSearches).mockResolvedValue([
+      {
+        id: "saved-1",
+        label: "Stored Europe",
+        query: "agent workflows product",
+        location: "Europe",
+        country: "",
+        remote: true,
+        max_results: 10,
+        source_preference: null,
+        active: true,
+        last_run_at: "2026-05-23T09:00:00Z",
+        last_result_count: 3,
+        last_run_status: "ok",
+        run_count: 2,
+        created_at: "2026-05-22T09:00:00Z",
+        updated_at: "2026-05-23T09:00:00Z"
+      }
+    ]);
+    vi.mocked(runSavedSearch).mockResolvedValueOnce({
+      saved_search: {
+        id: "saved-1",
+        label: "Stored Europe",
+        query: "agent workflows product",
+        location: "Europe",
+        country: "",
+        remote: true,
+        max_results: 10,
+        source_preference: null,
+        active: true,
+        last_run_at: "2026-05-23T10:00:00Z",
+        last_result_count: 1,
+        last_run_status: "ok",
+        run_count: 3,
+        created_at: "2026-05-22T09:00:00Z",
+        updated_at: "2026-05-23T10:00:00Z"
+      },
+      result: {
+        searched_at: "2026-05-23T10:00:00Z",
+        job_results: [
+          {
+            title: "AI Product Lead",
+            company: "Example AI",
+            location: "Remote Europe",
+            source: "Google Jobs",
+            url: "https://example.com/saved",
+            posted_at: "today",
+            description: "Own agent workflow products."
+          }
+        ],
+        source_status: [{ source: "serpapi", status: "ok", message: "1 result" }],
+        official_portals: [],
+        reddit_signals: [],
+        news_signals: [],
+        source_links: []
+      }
+    });
+    vi.mocked(createSavedSearch).mockResolvedValueOnce({
+      id: "saved-2",
+      label: "AI product manager - Mumbai",
+      query: "AI product manager",
+      location: "Mumbai",
+      country: "",
+      remote: false,
+      max_results: 20,
+      source_preference: null,
+      active: true,
+      last_run_at: null,
+      last_result_count: 0,
+      last_run_status: null,
+      run_count: 0,
+      created_at: "2026-05-23T11:00:00Z",
+      updated_at: "2026-05-23T11:00:00Z"
+    });
+
+    renderLibraryPage();
+    fireEvent.click(await screen.findByText("Templates"));
+
+    expect(await screen.findByText("Stored Europe")).toBeTruthy();
+    expect(screen.getByText("3 last")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Save current search" }));
+    await waitFor(() => expect(createSavedSearch).toHaveBeenCalled());
+    expect(vi.mocked(createSavedSearch).mock.calls[0]?.[0]).toEqual({
+      label: "AI product manager - Mumbai",
+      query: "AI product manager",
+      location: "Mumbai",
+      country: "",
+      remote: false,
+      max_results: 20
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Run Stored Europe" }));
+    expect(await screen.findByText("AI Product Lead")).toBeTruthy();
+    expect(vi.mocked(runSavedSearch).mock.calls[0]?.[0]).toBe("saved-1");
   });
 });

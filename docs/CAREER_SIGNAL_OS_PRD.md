@@ -416,7 +416,7 @@ Mitigation:
 
 ## 16. Immediate Next Build Recommendation
 
-Build `Saved Searches` next.
+`Saved Searches` has now been implemented as the first persistence layer for recurring discovery.
 
 Reason:
 
@@ -433,6 +433,8 @@ Initial saved templates:
 - `AI Product - Berlin`
 - `Agent workflows - Europe remote`
 - `LLM platform PM - Germany`
+
+Next recommendation: build the company-signal pipeline so news/funding/community signals can resolve into company records, career pages, and candidate roles instead of remaining as manual links.
 - `AI operations/product - Norway`
 
 The next most valuable feature after that is `Company Leads`, which turns news, funding, and Reddit signals into companies to inspect directly.

@@ -55,6 +55,8 @@ Career Signal OS optimizes for decision quality over application volume.
 
 2. **Live discovery**
    - Search by role/signal, city/region, country, and remote preference.
+   - Save recurring searches and rerun them from the collapsed templates panel.
+   - Saved searches keep last-run freshness metadata and result counts.
    - Save only promising results into the queue.
    - Live search does not bulk-save results.
 
