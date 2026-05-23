@@ -1,0 +1,25 @@
+# Career Signal OS Task List
+
+## Completed
+
+1. Scaffolded full-stack monorepo (`apps/api`, `apps/web`) with local-first defaults.
+2. Implemented Postgres-backed domain schema and Alembic migration.
+3. Implemented 6-stage orchestrator pipeline with persisted run progress.
+4. Implemented weighted scoring + dealbreaker gate + verdict tiering.
+5. Implemented report generation and dashboard rendering.
+6. Added Docker compose, Makefile commands, and environment templates.
+7. Installed backend/frontend dependencies and resolved lint/type/test issues.
+8. Upgraded frontend dependencies to remove critical/high runtime vulnerabilities.
+9. Validated migration SQL generation in offline mode.
+
+## Blocked in this environment
+
+1. Live Postgres boot + migration application (`docker` binary is not present in this execution environment).
+
+## Follow-up (next sprint)
+
+1. Replace seed mode Stage 1-3 with search adapters (SerpAPI/LinkedIn/Wellfound/Naukri/Cutshort connectors).
+2. Add source provenance model (per-field citations + confidence rollup).
+3. Add authentication and role-based access if multi-user use emerges.
+4. Add async worker mode for heavy crawling and retry queues.
+5. Add export options (CSV/PDF) and saved comparison views.

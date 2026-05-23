@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Node
+node_modules/
+.next/
+
+# Env files
+.env
+.env.*
+!.env.example
+
+# Build / dist
+dist/
+build/
+.local/
+vendor/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/

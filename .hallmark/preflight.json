@@ -1,0 +1,10 @@
+{
+  "scanned_at": "2026-05-22",
+  "framework": "Next.js app router",
+  "font_stack": "Hard-coded Inter/system before Hallmark; replaced by design.md tokens",
+  "palette": "Ad hoc CSS variables and raw hex/RGBA before Hallmark; locked to OKLCH token family",
+  "motion": "No motion library installed; CSS-only motion-cut",
+  "spacing": "Global CSS scale, normalized toward named Hallmark tokens",
+  "preserve": ["route ownership", "component ownership", "existing live search and queue behavior"],
+  "introduce": ["design.md", "Hallmark Workbench macrostructure", "abstract routing mark", "dark intelligence console visual system"]
+}

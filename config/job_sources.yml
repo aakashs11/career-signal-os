@@ -1,0 +1,130 @@
+filters:
+  positive:
+    - ai
+    - applied ai
+    - llm
+    - genai
+    - generative ai
+    - rag
+    - agents
+    - agentic
+    - product manager
+    - ai product manager
+    - platform engineer
+    - python
+    - fastapi
+    - workflows
+    - automation
+    - enterprise
+  negative:
+    - intern
+    - internship
+    - campus
+    - sales development
+    - account executive
+    - recruiter
+    - customer support
+    - android
+    - ios
+  locations:
+    - remote
+    - india
+    - bengaluru
+    - bangalore
+    - mumbai
+    - pune
+    - chennai
+    - hyderabad
+    - singapore
+
+semantic_profiles:
+  ai_product_management:
+    label: AI Product Management
+    terms:
+      - ai product manager
+      - product manager ai
+      - product lead
+      - product strategy
+      - roadmap
+      - customer discovery
+      - agent workflows
+      - enterprise ai
+      - applied ml
+      - technical product manager
+  applied_ai_engineering:
+    label: Applied AI Engineering
+    terms:
+      - applied ai engineer
+      - llm engineer
+      - rag
+      - evals
+      - retrieval
+      - agents
+      - python
+      - fastapi
+      - vector
+      - production ai
+  vertical_ai:
+    label: Vertical AI
+    terms:
+      - legal ai
+      - healthcare ai
+      - fintech ai
+      - insurance ai
+      - sales ai
+      - support automation
+      - hr ai
+      - b2b ai
+      - workflow automation
+      - vertical saas
+  solutions_field_ai:
+    label: Solutions / Field AI
+    terms:
+      - forward deployed engineer
+      - solutions architect
+      - ai solutions engineer
+      - customer engineer
+      - implementation
+      - technical consulting
+      - enterprise deployment
+
+sources:
+  - provider: ashby
+    company: OpenAI
+    slug: openai
+  - provider: ashby
+    company: Ramp
+    slug: ramp
+  - provider: ashby
+    company: Notion
+    slug: notion
+  - provider: ashby
+    company: Cursor
+    slug: cursor
+  - provider: ashby
+    company: Perplexity
+    slug: perplexity
+  - provider: ashby
+    company: LangChain
+    slug: langchain
+  - provider: ashby
+    company: Harvey
+    slug: harvey
+  - provider: ashby
+    company: Mercor
+    slug: mercor
+  - provider: ashby
+    company: ElevenLabs
+    slug: elevenlabs
+  - provider: greenhouse
+    company: Glean
+    token: gleanwork
+  - provider: greenhouse
+    company: Postman
+    token: postman
+  - provider: greenhouse
+    company: Airbnb
+    token: airbnb
+  - provider: greenhouse
+    company: Stripe
+    token: stripe
