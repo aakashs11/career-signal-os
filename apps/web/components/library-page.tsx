@@ -341,7 +341,7 @@ function LiveJobResultRow({
         </button>
         {canOpen ? (
           <>
-            <a className="open-current-link" href={item.url} rel="noreferrer">
+            <a className="open-current-link" href={item.url} target="_blank" rel="noopener noreferrer">
               Open
             </a>
             <CopyUrlButton url={item.url} />
@@ -388,7 +388,7 @@ function RedditSignalRow({ item }: { item: RedditSignalResult }) {
         ) : null}
       </div>
       <div className="live-result-actions">
-        <a className="open-current-link" href={item.url} rel="noreferrer">
+        <a className="open-current-link" href={item.url} target="_blank" rel="noopener noreferrer">
           Open
         </a>
         <CopyUrlButton url={item.url} />
@@ -399,7 +399,7 @@ function RedditSignalRow({ item }: { item: RedditSignalResult }) {
 
 function SignalLinkRow({ item }: { item: NewsSignalLink }) {
   return (
-    <a className="signal-link-row" href={item.url} rel="noreferrer">
+    <a className="signal-link-row" href={item.url} target="_blank" rel="noopener noreferrer">
       <strong>{item.source}</strong>
       <span>{item.coverage}</span>
     </a>
@@ -409,7 +409,7 @@ function SignalLinkRow({ item }: { item: NewsSignalLink }) {
 function SourceDiscoveryRow({ item }: { item: SourceDiscoveryLink }) {
   return (
     <article className="signal-link-row with-actions">
-      <a href={item.url} rel="noreferrer">
+      <a href={item.url} target="_blank" rel="noopener noreferrer">
         <strong>{item.source}</strong>
         <span>{item.coverage}</span>
       </a>
@@ -844,7 +844,13 @@ export function LibraryPage() {
                 </div>
                 <div className="signal-link-grid">
                   {liveSearchMutation.data.official_portals.map((item) => (
-                    <a className="signal-link-row" href={item.search_url} rel="noreferrer" key={`${item.country}-${item.source}`}>
+                    <a
+                      className="signal-link-row"
+                      href={item.search_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      key={`${item.country}-${item.source}`}
+                    >
                       <strong>
                         {item.country}: {item.source}
                       </strong>
@@ -990,7 +996,7 @@ export function LibraryPage() {
                       <p>{item.note}</p>
                       <div className="country-portal-links">
                         {item.portals.map((portal) => (
-                          <a key={portal.href} href={portal.href} rel="noreferrer">
+                          <a key={portal.href} href={portal.href} target="_blank" rel="noopener noreferrer">
                             {portal.label}
                           </a>
                         ))}

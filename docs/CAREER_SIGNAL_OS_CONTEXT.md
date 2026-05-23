@@ -95,7 +95,7 @@ Current live-search depth:
 
 Current link behavior:
 
-- External links open in the current tab because `target="_blank"` was unreliable in the in-app browser.
+- External job/source links open in a new tab with `noopener noreferrer` so returning to the app does not lose local UI state.
 - Live results and signals include `Copy URL` fallback buttons.
 - The signal graph is now interactive:
   - `Search` scrolls to the live-search form and focuses the role/signal input.

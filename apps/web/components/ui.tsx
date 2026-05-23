@@ -36,7 +36,7 @@ export function SectionIntro({
 
 export function ExternalJobLink({ href, label = "Open original job" }: { href: string; label?: string }) {
   return (
-    <a className="external-link" href={href} rel="noreferrer">
+    <a className="external-link" href={href} target="_blank" rel="noopener noreferrer">
       {label}
     </a>
   );

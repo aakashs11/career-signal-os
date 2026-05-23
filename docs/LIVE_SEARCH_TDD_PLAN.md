@@ -29,7 +29,7 @@ The immediate goal is to make live search results actionable, visually scannable
 - Add a save/import action for live job results using the existing URL import flow.
 - Treat Reddit and news as signal surfaces, not truth surfaces.
 - Avoid LinkedIn bulk scraping as the default path because it is brittle and rate-limit heavy. Use Google Jobs/SerpAPI, JobSpy experiments, alerts, or manual capture instead.
-- Open external links in the current tab inside the in-app browser and provide copy fallbacks because new-tab behavior is unreliable in this surface.
+- Open external links in a new tab with `noopener noreferrer` and keep copy fallbacks for surfaces where new-tab behavior is constrained.
 
 ## Regression Checklist
 
