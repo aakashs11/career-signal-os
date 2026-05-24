@@ -1,4 +1,5 @@
 from app.models.company import Company, CompanyStage
+from app.models.company_lead import CompanyLead, CompanyLeadSourceType, CompanyLeadStatus
 from app.models.link_analysis import (
     AnalysisEvidence,
     CouncilBallot,
@@ -38,6 +39,9 @@ __all__ = [
     "ApplicationStatus",
     "CandidateProfile",
     "Company",
+    "CompanyLead",
+    "CompanyLeadSourceType",
+    "CompanyLeadStatus",
     "CompanyStage",
     "CouncilBallot",
     "CouncilRun",

@@ -24,3 +24,4 @@
 2. Add source-attribution table for per-field citation traceability.
 3. Add retry + backoff policy for external provider failures.
 4. Add recurring automation that calls persisted saved searches on a weekly refresh schedule.
+5. Add company-lead enrichment that checks saved lead career pages for open roles.

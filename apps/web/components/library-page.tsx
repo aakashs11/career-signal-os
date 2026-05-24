@@ -21,12 +21,15 @@ import {
 import { FormEvent, useMemo, useRef, useState } from "react";
 
 import {
+  createCompanyLead,
   createSavedSearch,
   importManualOpportunity,
   importOpportunityLink,
+  listCompanyLeads,
   listSavedSearches,
   listOpportunities,
   liveSearchOpportunities,
+  promoteCompanyLead,
   runSavedSearch,
   saveLiveSearchResult,
   scanOpportunities
@@ -40,6 +43,7 @@ import {
   verdictTone
 } from "@/lib/format";
 import type {
+  CompanyLead,
   LiveJobResult,
   NewsSignalLink,
   Opportunity,
@@ -393,7 +397,15 @@ function CopyUrlButton({ url }: { url: string }) {
   );
 }
 
-function RedditSignalRow({ item }: { item: RedditSignalResult }) {
+function RedditSignalRow({
+  item,
+  onSaveLead,
+  savingLead
+}: {
+  item: RedditSignalResult;
+  onSaveLead: (item: RedditSignalResult) => void;
+  savingLead: boolean;
+}) {
   return (
     <article className="live-signal-row">
       <div>
@@ -409,6 +421,14 @@ function RedditSignalRow({ item }: { item: RedditSignalResult }) {
         ) : null}
       </div>
       <div className="live-result-actions">
+        <button
+          type="button"
+          aria-label={`Save lead from ${item.title}`}
+          disabled={savingLead}
+          onClick={() => onSaveLead(item)}
+        >
+          {savingLead ? "Saving..." : "Save lead"}
+        </button>
         <a className="open-current-link" href={item.url} target="_blank" rel="noopener noreferrer">
           Open
         </a>
@@ -418,12 +438,30 @@ function RedditSignalRow({ item }: { item: RedditSignalResult }) {
   );
 }
 
-function SignalLinkRow({ item }: { item: NewsSignalLink }) {
+function SignalLinkRow({
+  item,
+  onSaveLead,
+  savingLead
+}: {
+  item: NewsSignalLink;
+  onSaveLead: (item: NewsSignalLink) => void;
+  savingLead: boolean;
+}) {
   return (
-    <a className="signal-link-row" href={item.url} target="_blank" rel="noopener noreferrer">
-      <strong>{item.source}</strong>
-      <span>{item.coverage}</span>
-    </a>
+    <article className="signal-link-row with-actions">
+      <a href={item.url} target="_blank" rel="noopener noreferrer">
+        <strong>{item.source}</strong>
+        <span>{item.coverage}</span>
+      </a>
+      <button
+        type="button"
+        aria-label={`Save lead from ${item.source}`}
+        disabled={savingLead}
+        onClick={() => onSaveLead(item)}
+      >
+        {savingLead ? "Saving..." : "Save lead"}
+      </button>
+    </article>
   );
 }
 
@@ -435,6 +473,86 @@ function SourceDiscoveryRow({ item }: { item: SourceDiscoveryLink }) {
         <span>{item.coverage}</span>
       </a>
       <CopyUrlButton url={item.url} />
+    </article>
+  );
+}
+
+function CompanyLeadRow({
+  lead,
+  promoting,
+  onPromote
+}: {
+  lead: CompanyLead;
+  promoting: boolean;
+  onPromote: (lead: CompanyLead, payload: { title: string; job_url: string; location?: string }) => void;
+}) {
+  const [draft, setDraft] = useState({ title: "", job_url: "", location: "" });
+  const promoted = lead.status === "promoted" || Boolean(lead.opportunity_id);
+
+  return (
+    <article className="company-lead-row">
+      <div className="company-lead-body">
+        <div className="queue-row-head">
+          <div className="row-title-block">
+            <p className="eyebrow">{titleCase(lead.source_type)}</p>
+            <strong>{lead.company_name}</strong>
+          </div>
+          <Badge tone={promoted ? "positive" : lead.status === "researching" ? "warning" : "neutral"}>
+            {titleCase(lead.status)}
+          </Badge>
+        </div>
+        <p className="muted">{lead.signal_title}</p>
+        {lead.signal_summary ? <p>{compactText(lead.signal_summary)}</p> : null}
+        <div className="queue-row-signals">
+          <span>{Math.round(lead.confidence * 100)} confidence</span>
+          {lead.career_page_url ? <span>Career page saved</span> : null}
+          {lead.last_checked_at ? <span>Checked {formatDateTime(lead.last_checked_at)}</span> : null}
+        </div>
+      </div>
+      <div className="company-lead-actions">
+        <a className="open-current-link" href={lead.source_url} target="_blank" rel="noopener noreferrer">
+          Open signal
+        </a>
+        {!promoted ? (
+          <form
+            className="company-lead-promote-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!draft.title.trim() || !draft.job_url.trim()) return;
+              onPromote(lead, {
+                title: draft.title.trim(),
+                job_url: draft.job_url.trim(),
+                location: draft.location.trim() || undefined
+              });
+            }}
+          >
+            <input
+              aria-label={`Role title for ${lead.company_name}`}
+              value={draft.title}
+              onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))}
+              placeholder="Role title"
+              required
+            />
+            <input
+              aria-label={`Role URL for ${lead.company_name}`}
+              value={draft.job_url}
+              onChange={(event) => setDraft((current) => ({ ...current, job_url: event.target.value }))}
+              placeholder="Role URL"
+              type="url"
+              required
+            />
+            <input
+              aria-label={`Role location for ${lead.company_name}`}
+              value={draft.location}
+              onChange={(event) => setDraft((current) => ({ ...current, location: event.target.value }))}
+              placeholder="Location"
+            />
+            <button type="submit" disabled={promoting}>
+              {promoting ? "Promoting..." : `Promote ${lead.company_name}`}
+            </button>
+          </form>
+        ) : null}
+      </div>
     </article>
   );
 }
@@ -488,6 +606,11 @@ export function LibraryPage() {
   const savedSearchesQuery = useQuery({
     queryKey: ["saved-searches"],
     queryFn: listSavedSearches
+  });
+
+  const companyLeadsQuery = useQuery({
+    queryKey: ["company-leads"],
+    queryFn: listCompanyLeads
   });
 
   const importMutation = useMutation({
@@ -548,6 +671,23 @@ export function LibraryPage() {
       });
       setActiveLiveSearchResult(payload.result);
       await queryClient.invalidateQueries({ queryKey: ["saved-searches"] });
+    }
+  });
+  const createCompanyLeadMutation = useMutation({
+    mutationFn: createCompanyLead,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["company-leads"] });
+    }
+  });
+  const promoteCompanyLeadMutation = useMutation({
+    mutationFn: ({ leadId, payload }: { leadId: string; payload: { title: string; job_url: string; location?: string } }) =>
+      promoteCompanyLead(leadId, payload),
+    onSuccess: async (result) => {
+      setSelectedOpportunityId(result.opportunity_id);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["company-leads"] }),
+        queryClient.invalidateQueries({ queryKey: ["opportunities"] })
+      ]);
     }
   });
   const saveLiveResultMutation = useMutation({
@@ -647,6 +787,32 @@ export function LibraryPage() {
   async function rerunSavedSearch(savedSearch: SavedSearch) {
     applyDiscoveryPreset(savedSearch);
     await runSavedSearchMutation.mutateAsync(savedSearch.id);
+  }
+
+  async function saveRedditLead(item: RedditSignalResult) {
+    await createCompanyLeadMutation.mutateAsync({
+      company_name: compactText(item.title).slice(0, 180),
+      signal_title: item.title,
+      signal_summary: item.snippet || `${item.subreddit} signal with ${item.score} score and ${item.comments} comments.`,
+      source_url: item.url,
+      source_type: "reddit",
+      confidence: 0.4
+    });
+  }
+
+  async function saveNewsLead(item: NewsSignalLink) {
+    await createCompanyLeadMutation.mutateAsync({
+      company_name: compactText(item.coverage || item.source).slice(0, 180),
+      signal_title: `${item.source}: ${item.coverage}`,
+      signal_summary: item.coverage,
+      source_url: item.url,
+      source_type: "news",
+      confidence: 0.35
+    });
+  }
+
+  function promoteLead(lead: CompanyLead, payload: { title: string; job_url: string; location?: string }) {
+    promoteCompanyLeadMutation.mutate({ leadId: lead.id, payload });
   }
 
   function scrollToControl(target: HTMLElement | null) {
@@ -1011,7 +1177,15 @@ export function LibraryPage() {
                 <div className="live-result-list compact">
                   {activeLiveSearchResult.reddit_signals.length ? (
                     activeLiveSearchResult.reddit_signals.map((item) => (
-                      <RedditSignalRow key={item.url} item={item} />
+                      <RedditSignalRow
+                        key={item.url}
+                        item={item}
+                        savingLead={
+                          createCompanyLeadMutation.isPending &&
+                          createCompanyLeadMutation.variables?.source_url === item.url
+                        }
+                        onSaveLead={saveRedditLead}
+                      />
                     ))
                   ) : (
                     <p className="muted">No Reddit posts returned. Use the signal links below if Reddit rate-limits the fetch.</p>
@@ -1025,10 +1199,25 @@ export function LibraryPage() {
                 </div>
                 <div className="signal-link-grid">
                   {activeLiveSearchResult.news_signals.map((item) => (
-                    <SignalLinkRow key={`${item.source}-${item.url}`} item={item} />
+                    <SignalLinkRow
+                      key={`${item.source}-${item.url}`}
+                      item={item}
+                      savingLead={
+                        createCompanyLeadMutation.isPending &&
+                        createCompanyLeadMutation.variables?.source_url === item.url
+                      }
+                      onSaveLead={saveNewsLead}
+                    />
                   ))}
                 </div>
               </section>
+              {createCompanyLeadMutation.error ? (
+                <p className="error-message">
+                  {createCompanyLeadMutation.error instanceof Error
+                    ? createCompanyLeadMutation.error.message
+                    : "Could not save this company lead."}
+                </p>
+              ) : null}
             </div>
           ) : null}
         </section>
@@ -1066,6 +1255,42 @@ export function LibraryPage() {
                   {scanMutation.error instanceof Error ? scanMutation.error.message : "Could not scan sources."}
                 </p>
               ) : null}
+              <div className="secondary-tool-block">
+                <h3>
+                  <Building2 size={17} aria-hidden /> Company leads
+                </h3>
+                {companyLeadsQuery.data?.length ? (
+                  <div className="company-lead-list">
+                    {companyLeadsQuery.data.map((lead) => (
+                      <CompanyLeadRow
+                        key={lead.id}
+                        lead={lead}
+                        promoting={
+                          promoteCompanyLeadMutation.isPending &&
+                          promoteCompanyLeadMutation.variables?.leadId === lead.id
+                        }
+                        onPromote={promoteLead}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="muted">Save weak Reddit or news signals here before turning them into opportunities.</p>
+                )}
+                {companyLeadsQuery.error ? (
+                  <p className="error-message">
+                    {companyLeadsQuery.error instanceof Error
+                      ? companyLeadsQuery.error.message
+                      : "Could not load company leads."}
+                  </p>
+                ) : null}
+                {promoteCompanyLeadMutation.error ? (
+                  <p className="error-message">
+                    {promoteCompanyLeadMutation.error instanceof Error
+                      ? promoteCompanyLeadMutation.error.message
+                      : "Could not promote this company lead."}
+                  </p>
+                ) : null}
+              </div>
               <div className="secondary-tool-block">
                 <h3>Workflow shortcuts</h3>
                 <SignalGraph onSelect={handleSignalGraphSelect} />

@@ -13,6 +13,7 @@
 9. Validated migration SQL generation in offline mode.
 10. Added UI setup/error states, pasted-JD primary workflow, decision receipt, local dev CORS hardening, README screenshots, and updated usage docs.
 11. Added persisted saved searches with API CRUD, rerun/freshness metadata, Library UI controls, and tests.
+12. Added company leads for weak Reddit/news signals with promotion into real opportunities.
 
 ## Blocked in this environment
 
@@ -22,7 +23,7 @@
 
 1. Replace seed mode Stage 1-3 with search adapters (SerpAPI/LinkedIn/Wellfound/Naukri/Cutshort connectors).
 2. Add source provenance model (per-field citations + confidence rollup).
-3. Add company-signal pipeline: article or funding signal -> company -> career page -> role candidates.
+3. Add automated company-signal enrichment: article or funding signal -> company -> career page -> role candidates.
 4. Add authentication and role-based access if multi-user use emerges.
 5. Add async worker mode for heavy crawling, saved-search scheduling, and retry queues.
 6. Add export options (CSV/PDF) and saved comparison views.

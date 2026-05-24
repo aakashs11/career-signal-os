@@ -434,7 +434,7 @@ Initial saved templates:
 - `Agent workflows - Europe remote`
 - `LLM platform PM - Germany`
 
-Next recommendation: build the company-signal pipeline so news/funding/community signals can resolve into company records, career pages, and candidate roles instead of remaining as manual links.
+Company leads now provide the holding layer for weak news/funding/community signals. Next recommendation: automate company-signal enrichment so saved leads can resolve into career pages and candidate roles without manual copy/paste.
 - `AI operations/product - Norway`
 
 The next most valuable feature after that is `Company Leads`, which turns news, funding, and Reddit signals into companies to inspect directly.

@@ -1440,6 +1440,33 @@ button:hover:not(:disabled) {
   gap: 8px;
 }
 
+.company-lead-list {
+  display: grid;
+  gap: 10px;
+}
+
+.company-lead-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.55fr);
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-2);
+  padding: 12px;
+}
+
+.company-lead-body,
+.company-lead-actions,
+.company-lead-promote-form {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.company-lead-promote-form button {
+  min-height: 36px;
+}
+
 .secondary-tool-block h3,
 .country-portal-details h3,
 .library-add-details h3 {
@@ -2600,6 +2627,7 @@ button:hover:not(:disabled) {
   .queue-row,
   .queue-row-main,
   .queue-commandbar,
+  .company-lead-row,
   .live-search-form,
   .live-result-row,
   .live-signal-row,

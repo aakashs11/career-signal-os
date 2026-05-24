@@ -1,4 +1,12 @@
 from app.schemas.company import CompanyListResponse, CompanyRead
+from app.schemas.company_lead import (
+    CompanyLeadCreate,
+    CompanyLeadListResponse,
+    CompanyLeadPatch,
+    CompanyLeadPromote,
+    CompanyLeadPromoteResult,
+    CompanyLeadRead,
+)
 from app.schemas.link_analysis import (
     CouncilRunRead,
     EvidenceItemRead,
@@ -44,6 +52,12 @@ __all__ = [
     "CandidateProfileRead",
     "CandidateProfileUpdate",
     "CompanyListResponse",
+    "CompanyLeadCreate",
+    "CompanyLeadListResponse",
+    "CompanyLeadPatch",
+    "CompanyLeadPromote",
+    "CompanyLeadPromoteResult",
+    "CompanyLeadRead",
     "CompanyRead",
     "CouncilRunRead",
     "EvidenceItemRead",

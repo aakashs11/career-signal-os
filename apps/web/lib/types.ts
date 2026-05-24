@@ -74,6 +74,32 @@ export interface Company {
   filter_reason?: string | null;
 }
 
+export type CompanyLeadSourceType = "news" | "reddit" | "community" | "official_portal" | "manual";
+export type CompanyLeadStatus = "new" | "researching" | "role_found" | "promoted" | "archived";
+
+export interface CompanyLead {
+  id: string;
+  company_name: string;
+  signal_title: string;
+  signal_summary?: string | null;
+  source_url: string;
+  source_type: CompanyLeadSourceType;
+  confidence: number;
+  status: CompanyLeadStatus;
+  career_page_url?: string | null;
+  notes?: string | null;
+  last_checked_at?: string | null;
+  opportunity_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CompanyLeadPromoteResult {
+  lead: CompanyLead;
+  opportunity_id: string;
+  created: boolean;
+}
+
 export interface RoleSignal {
   compensation_min_lpa?: number | null;
   compensation_max_lpa?: number | null;

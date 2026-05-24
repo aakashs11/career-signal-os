@@ -4,16 +4,28 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createSavedSearch, listOpportunities, listSavedSearches, liveSearchOpportunities, runSavedSearch } from "@/lib/api";
+import {
+  createCompanyLead,
+  createSavedSearch,
+  listCompanyLeads,
+  listOpportunities,
+  listSavedSearches,
+  liveSearchOpportunities,
+  promoteCompanyLead,
+  runSavedSearch
+} from "@/lib/api";
 import { LibraryPage } from "./library-page";
 
 vi.mock("@/lib/api", () => ({
+  createCompanyLead: vi.fn(),
   importManualOpportunity: vi.fn(),
   importOpportunityLink: vi.fn(),
   createSavedSearch: vi.fn(),
+  listCompanyLeads: vi.fn(async () => []),
   listOpportunities: vi.fn(async () => ({ items: [], total: 0 })),
   listSavedSearches: vi.fn(async () => []),
   liveSearchOpportunities: vi.fn(),
+  promoteCompanyLead: vi.fn(),
   runSavedSearch: vi.fn(),
   saveLiveSearchResult: vi.fn(),
   scanOpportunities: vi.fn()
@@ -43,8 +55,11 @@ afterEach(() => cleanup());
 describe("LibraryPage", () => {
   afterEach(() => {
     vi.mocked(listOpportunities).mockResolvedValue({ items: [], total: 0 });
+    vi.mocked(listCompanyLeads).mockResolvedValue([]);
     vi.mocked(listSavedSearches).mockResolvedValue([]);
+    vi.mocked(createCompanyLead).mockReset();
     vi.mocked(liveSearchOpportunities).mockReset();
+    vi.mocked(promoteCompanyLead).mockReset();
     vi.mocked(createSavedSearch).mockReset();
     vi.mocked(runSavedSearch).mockReset();
   });
@@ -239,5 +254,109 @@ describe("LibraryPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Run Stored Europe" }));
     expect(await screen.findByText("AI Product Lead")).toBeTruthy();
     expect(vi.mocked(runSavedSearch).mock.calls[0]?.[0]).toBe("saved-1");
+  });
+
+  it("saves weak signals as company leads and promotes researched leads", async () => {
+    vi.mocked(listCompanyLeads).mockResolvedValue([
+      {
+        id: "lead-1",
+        company_name: "Example AI",
+        signal_title: "Example AI raises funding",
+        signal_summary: "Funding signal",
+        source_url: "https://example.com/news",
+        source_type: "news",
+        confidence: 0.65,
+        status: "researching",
+        career_page_url: "https://example.com/careers",
+        notes: null,
+        last_checked_at: null,
+        opportunity_id: null,
+        created_at: "2026-05-24T00:00:00Z",
+        updated_at: "2026-05-24T00:00:00Z"
+      }
+    ]);
+    vi.mocked(liveSearchOpportunities).mockResolvedValueOnce({
+      searched_at: "2026-05-24T00:00:00Z",
+      job_results: [],
+      source_status: [{ source: "serpapi", status: "ok", message: "ok" }],
+      official_portals: [],
+      reddit_signals: [
+        {
+          title: "Example AI is hiring PMs",
+          subreddit: "ProductManagement",
+          url: "https://example.com/reddit",
+          score: 8,
+          comments: 3,
+          created_utc: 1779494400,
+          snippet: "Team is hiring around agents."
+        }
+      ],
+      news_signals: [{ source: "Google News", url: "https://example.com/news-2", coverage: "Funding and hiring" }],
+      source_links: []
+    });
+    vi.mocked(createCompanyLead).mockResolvedValueOnce({
+      id: "lead-2",
+      company_name: "Example AI is hiring PMs",
+      signal_title: "Example AI is hiring PMs",
+      signal_summary: "Team is hiring around agents.",
+      source_url: "https://example.com/reddit",
+      source_type: "reddit",
+      confidence: 0.4,
+      status: "new",
+      career_page_url: null,
+      notes: null,
+      last_checked_at: null,
+      opportunity_id: null,
+      created_at: "2026-05-24T00:00:00Z",
+      updated_at: "2026-05-24T00:00:00Z"
+    });
+    vi.mocked(promoteCompanyLead).mockResolvedValueOnce({
+      lead: {
+        id: "lead-1",
+        company_name: "Example AI",
+        signal_title: "Example AI raises funding",
+        signal_summary: "Funding signal",
+        source_url: "https://example.com/news",
+        source_type: "news",
+        confidence: 0.65,
+        status: "promoted",
+        career_page_url: "https://example.com/careers",
+        notes: null,
+        last_checked_at: "2026-05-24T01:00:00Z",
+        opportunity_id: "opportunity-1",
+        created_at: "2026-05-24T00:00:00Z",
+        updated_at: "2026-05-24T01:00:00Z"
+      },
+      opportunity_id: "opportunity-1",
+      created: true
+    });
+
+    renderLibraryPage();
+    fireEvent.click(await screen.findByRole("button", { name: /Live search/i }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save lead from Example AI is hiring PMs" }));
+
+    await waitFor(() => expect(createCompanyLead).toHaveBeenCalled());
+    expect(vi.mocked(createCompanyLead).mock.calls[0]?.[0]).toMatchObject({
+      company_name: "Example AI is hiring PMs",
+      source_type: "reddit",
+      source_url: "https://example.com/reddit"
+    });
+
+    fireEvent.click(screen.getByText("More tools"));
+    expect(await screen.findByText("Example AI raises funding")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Role title for Example AI"), {
+      target: { value: "AI Product Manager" }
+    });
+    fireEvent.change(screen.getByLabelText("Role URL for Example AI"), {
+      target: { value: "https://example.com/jobs/ai-pm" }
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Promote Example AI" }));
+
+    await waitFor(() => expect(promoteCompanyLead).toHaveBeenCalled());
+    expect(vi.mocked(promoteCompanyLead).mock.calls[0]?.[0]).toBe("lead-1");
+    expect(vi.mocked(promoteCompanyLead).mock.calls[0]?.[1]).toMatchObject({
+      title: "AI Product Manager",
+      job_url: "https://example.com/jobs/ai-pm"
+    });
   });
 });

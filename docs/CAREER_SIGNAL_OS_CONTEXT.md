@@ -193,6 +193,10 @@ The live-search backend includes lightweight city-to-country inference, for exam
   - Added persisted saved searches with create/list/update and rerun endpoints.
   - Library templates now load saved searches, keep seed templates as fallback, and can save the current live-search draft.
   - Saved-search reruns update last-run time, status, run count, and result count while returning live results to the UI.
+- Latest company-lead pass:
+  - Added persisted company leads for weak Reddit/news/community signals.
+  - Library live-search signal rows can save a lead without creating an opportunity prematurely.
+  - Company leads can be promoted into opportunities once a real role title and URL are available.
 
 ## Current Technical Shape
 
@@ -212,7 +216,7 @@ Use these before claiming a related change is done:
 
 ```bash
 cd apps/api && .venv/bin/python -m ruff check app tests
-cd apps/api && .venv/bin/python -m pytest tests/test_saved_searches.py tests/test_live_search.py tests/test_health.py tests/test_source_validation.py tests/test_extraction.py
+cd apps/api && .venv/bin/python -m pytest tests/test_company_leads.py tests/test_saved_searches.py tests/test_live_search.py tests/test_health.py tests/test_source_validation.py tests/test_extraction.py
 cd apps/web && npm run test -- components/signal-graph.test.tsx
 cd apps/web && npm run test -- components/library-page.test.tsx
 cd apps/web && npm run lint
@@ -243,7 +247,7 @@ Known build note:
 - SerpAPI can now fetch more than 10 Google Jobs results, but source breadth still depends on configured APIs and manual source links.
 - Reddit fetch may rate-limit; manual Reddit links are the fallback.
 - Saved searches persist and rerun on demand, but they are not scheduled automatically yet.
-- News/funding results are signal links, not automatically parsed company leads yet.
+- News/funding/community signals can now be saved as company leads, but company/career-page enrichment is still manual.
 - No full semantic vector search or embeddings-backed matching has been implemented yet.
 - No full application tracker workflow polish beyond queue status/notes/drawer basics.
 - LinkedIn is surfaced as a manual search link, not scraped.
@@ -259,7 +263,7 @@ Known build note:
 ## Near-Term Priorities
 
 1. Add stronger semantic search/filtering for saved roles, industries, cities, and user-specific keywords.
-2. Add a company-signal pipeline: news/funding article -> company -> career page -> open roles.
+2. Automate the company-signal enrichment path: saved lead -> company page -> career page -> open roles.
 3. Add scheduled automation for saved-search refreshes.
 4. Add better application tracking fields and views.
 5. Improve live-search source quality beyond Google Jobs, especially official portals, ATS pages, Reddit, and news.

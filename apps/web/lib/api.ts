@@ -1,6 +1,9 @@
 import {
   CandidateProfile,
   Company,
+  CompanyLead,
+  CompanyLeadPromoteResult,
+  CompanyLeadSourceType,
   LibrarySummary,
   OpportunityDetail,
   OpportunityEvent,
@@ -192,6 +195,56 @@ export async function createSavedSearch(payload: {
 export async function runSavedSearch(savedSearchId: string): Promise<SavedSearchRunResult> {
   return request<SavedSearchRunResult>(`/api/saved-searches/${savedSearchId}/run`, {
     method: "POST"
+  });
+}
+
+export async function listCompanyLeads(): Promise<CompanyLead[]> {
+  const data = await request<{ items: CompanyLead[] }>("/api/company-leads");
+  return data.items;
+}
+
+export async function createCompanyLead(payload: {
+  company_name: string;
+  signal_title: string;
+  signal_summary?: string;
+  source_url: string;
+  source_type: CompanyLeadSourceType;
+  confidence?: number;
+  career_page_url?: string;
+  notes?: string;
+}): Promise<CompanyLead> {
+  return request<CompanyLead>("/api/company-leads", {
+    method: "POST",
+    body: JSON.stringify({
+      company_name: payload.company_name,
+      signal_title: payload.signal_title,
+      signal_summary: payload.signal_summary || null,
+      source_url: payload.source_url,
+      source_type: payload.source_type,
+      confidence: payload.confidence ?? 0.35,
+      career_page_url: payload.career_page_url || null,
+      notes: payload.notes || null
+    })
+  });
+}
+
+export async function promoteCompanyLead(
+  leadId: string,
+  payload: {
+    title: string;
+    job_url: string;
+    location?: string;
+    description?: string;
+  }
+): Promise<CompanyLeadPromoteResult> {
+  return request<CompanyLeadPromoteResult>(`/api/company-leads/${leadId}/promote`, {
+    method: "POST",
+    body: JSON.stringify({
+      title: payload.title,
+      job_url: payload.job_url,
+      location: payload.location || null,
+      description: payload.description || null
+    })
   });
 }
 

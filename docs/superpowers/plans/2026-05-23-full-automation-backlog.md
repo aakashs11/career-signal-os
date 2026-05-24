@@ -39,9 +39,9 @@
 
 **Files:** API model/schema/route, live-search promotion service, Library UI lead section, tests.
 
-- [ ] Persist company leads from weak signals with source URL, source type, confidence, status, and career page URL.
-- [ ] Add UI to save a signal as a company lead and promote lead to opportunity once a role is found.
-- [ ] Verify with API/web tests.
+- [x] Persist company leads from weak signals with source URL, source type, confidence, status, and career page URL.
+- [x] Add UI to save a signal as a company lead and promote lead to opportunity once a role is found.
+- [x] Verify with API/web tests.
 
 ### Task 3: Source Attribution Rollup
 
